@@ -1,4 +1,4 @@
-import { getSchedule, getTeamById, getLiveGameDetails, isPastOpeningDay, getTeamByAbbrev } from '../espn.js';
+import { getSchedule, getTeamById, getLiveGameDetails, isPastOpeningDay, getTeamByAbbrev, CURRENT_SEASON } from '../espn.js';
 import { renderScheduleControls, updateScheduleSpringTrainingButton } from './ScheduleControls.js';
 import { getTeamPromotions } from '../promotions.js';
 import { initPromotionModal, showPromotionModal } from './PromotionModal.js';
@@ -400,7 +400,7 @@ export async function renderSchedule(teamId, season) {
         }
         
         return `
-          <div data-game-id="${game.id}" ${game.isSpringTraining ? 'data-spring-training="true"' : ''} style="${game.isSpringTraining && season !== 2026 ? 'display: none;' : ''}">
+          <div data-game-id="${game.id}" ${game.isSpringTraining ? 'data-spring-training="true"' : ''} style="${game.isSpringTraining && Number(season) !== CURRENT_SEASON ? 'display: none;' : ''}">
             <div class="flex items-center justify-between px-0 min-[450px]:px-4 py-2">
               <div class="flex items-center">
                 <div class="w-14 text-sm text-gray-600 dark:text-gray-400">
@@ -659,9 +659,9 @@ export async function renderSchedule(teamId, season) {
       });
     }
 
-    // Initial state - show spring training games for 2026 only if we're not past opening day
+    // Initial state - show spring training games for the current season only if we're not past opening day
     if (springTrainingToggle) {
-      const shouldShowSpringTraining = season === 2026 && !isPastOpeningDay(season);
+      const shouldShowSpringTraining = Number(season) === CURRENT_SEASON && !isPastOpeningDay(season);
       updateScheduleSpringTrainingButton(shouldShowSpringTraining);
       
       // Update initial visibility of spring training games
