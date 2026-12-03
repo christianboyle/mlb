@@ -98,7 +98,7 @@ async function renderHome({ teamId, params }) {
                       class="appearance-none bg-[#ccc] dark:bg-black text-gray-800 dark:text-gray-200 font-semibold px-3 py-2 pr-8 rounded-md border border-gray-200 dark:border-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm"
                       value="${season}"
                     >
-                      ${[2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017, 2016, 2015, 2014, 2013, 2012, 2011, 2010, 2009, 2008, 2007, 2006, 2005, 2004, 2003, 2002, 2001, 2000].map(year => `
+                      ${[2027, 2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017, 2016, 2015, 2014, 2013, 2012, 2011, 2010, 2009, 2008, 2007, 2006, 2005, 2004, 2003, 2002, 2001, 2000].map(year => `
                         <option value="${year}" ${year === parseInt(season) ? 'selected' : ''}>
                           ${year}
                         </option>
@@ -191,8 +191,8 @@ async function renderHome({ teamId, params }) {
         `;
         document.getElementById('standings').innerHTML = standingsHtml;
         
-        // For 2026, show spring training only if we're not past opening day
-        const showSpringTraining = season.toString() === '2026' ? !isPastOpeningDay(season) : false;
+        // For the current season, show spring training only if we're not past opening day
+        const showSpringTraining = season.toString() === String(CURRENT_SEASON) ? !isPastOpeningDay(season) : false;
         
         // Render standings with appropriate type
         renderPromises.push(renderDivisionStandings(teamId, season, showSpringTraining));
@@ -279,8 +279,8 @@ async function renderDivisionStandings(teamId, season, showSpringTraining) {
   const standingsList = document.getElementById('standings-list');
   if (!standingsList) return;
   
-  // For 2026, show spring training only if we're not past opening day
-  if (season.toString() === '2026') {
+  // For the current season, show spring training only if we're not past opening day
+  if (season.toString() === String(CURRENT_SEASON)) {
     showSpringTraining = !isPastOpeningDay(season);
   }
   
@@ -310,7 +310,7 @@ async function renderDivisionStandings(teamId, season, showSpringTraining) {
     const standingsHtml = standings.map((team) => {
       const teamInfo = getTeamById(team.id);
       return `
-        <div class="flex items-center justify-between px-0 min-[450px]:px-4 py-2" ${team.isSpringTraining && season !== 2026 ? 'style="display: none;"' : ''}>
+        <div class="flex items-center justify-between px-0 min-[450px]:px-4 py-2" ${team.isSpringTraining && Number(season) !== CURRENT_SEASON ? 'style="display: none;"' : ''}>
           <div class="flex items-center">
             <a href="/${teamInfo?.slug || ''}" class="hover:opacity-80 transition-opacity">
               <img 

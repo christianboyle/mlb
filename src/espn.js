@@ -205,8 +205,8 @@ export const ALL_TEAMS = [
   ...NL_WEST_TEAMS
 ];
 
-export const CURRENT_SEASON = 2026;
-export const DISPLAY_YEAR = 2026;
+export const CURRENT_SEASON = 2027;
+export const DISPLAY_YEAR = 2027;
 
 // Helper function to fetch games by season type
 async function fetchGames(teamId, season, type) {
@@ -219,8 +219,8 @@ async function fetchGames(teamId, season, type) {
 
 export async function getScores(teamId, season) {
   try {
-    // For 2026, show spring training games only if we're not past opening day
-    if (season === 2026 && !isPastOpeningDay(season)) {
+    // For the current season, show spring training games only if we're not past opening day
+    if (Number(season) === CURRENT_SEASON && !isPastOpeningDay(season)) {
       const springRes = await fetch(
         `https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/teams/${teamId}/schedule?season=${season}&seasontype=1`
       );
@@ -390,8 +390,8 @@ export async function getTeamRecord(teamId, season) {
     // Convert season to a number for consistent comparison
     const seasonNum = parseInt(season);
     
-    // For 2026, show spring training record only if we're not past opening day
-    if (seasonNum === 2026 && !isPastOpeningDay(season)) {
+    // For the current season, show spring training record only if we're not past opening day
+    if (seasonNum === CURRENT_SEASON && !isPastOpeningDay(season)) {
       const springRes = await fetch(
         `https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/teams/${teamId}/schedule?season=${seasonNum}&seasontype=1`
       );
@@ -476,9 +476,8 @@ export async function getDivisionStandings(season, teamId, showSpringTraining = 
       throw new Error('Team not found in any division');
     }
 
-    // For 2026 and spring training toggle on, show spring training standings
-    // Make sure showSpringTraining is true for 2026
-    const shouldShowSpringTraining = (seasonNum === 2026) ? showSpringTraining : false;
+    // For the current season and spring training toggle on, show spring training standings
+    const shouldShowSpringTraining = (seasonNum === CURRENT_SEASON) ? showSpringTraining : false;
     
     // Fetch each team's record
     const teamPromises = divisionTeams.map(async (team) => {
@@ -816,12 +815,15 @@ export function getTeamByAbbrev(abbrev) {
 
 // Helper function to check if we're past opening day for a given season
 export function isPastOpeningDay(season) {
-  // First regular season game for 2026 is March 25 (away game)
-  // Home opener is March 30, but regular season starts March 25
-  // Spring training runs until March 21
-  const openingDay = new Date(2026, 2, 25); // Month is 0-based, so 2 = March
+  // Only meaningful for the active season's preseason UX
+  if (parseInt(season) !== CURRENT_SEASON) {
+    return true;
+  }
+
+  // 2027: spring training Feb 19–Mar 23; regular season / home opener Mar 25
+  const openingDay = new Date(2027, 2, 25); // Month is 0-based, so 2 = March
   const today = new Date();
-  
+
   return today > openingDay;
 }
 

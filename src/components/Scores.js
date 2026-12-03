@@ -1,4 +1,4 @@
-import { getScores, getTeamRecord, getTeamById, isPastOpeningDay } from '../espn.js';
+import { getScores, getTeamRecord, getTeamById, isPastOpeningDay, CURRENT_SEASON } from '../espn.js';
 import { renderScoresControls, updateSpringTrainingButton } from './ScoresControls.js';
 
 export async function renderScores(teamId, season) {
@@ -25,8 +25,8 @@ export async function renderScores(teamId, season) {
       // First filter out upcoming games (no winner set)
       const completedGames = events.filter(e => e.competitions?.competitors?.some(c => c.winner !== undefined));
       
-      // For 2026, show regular season games after opening day
-      if (season === 2026) {
+      // For the current season, show regular season games after opening day
+      if (Number(season) === CURRENT_SEASON) {
         if (isPastOpeningDay(season)) {
           return completedGames.filter(e => !e.isSpringTraining);
         }
@@ -45,7 +45,7 @@ export async function renderScores(teamId, season) {
     const pastOpeningDay = isPastOpeningDay(season);
 
     // Initialize spring training state - show spring training only before opening day
-    let showSpringTraining = season === 2026 && !pastOpeningDay;
+    let showSpringTraining = Number(season) === CURRENT_SEASON && !pastOpeningDay;
 
     // Initial render with filtered events
     let filteredEvents = filterBySeasonType(data.events, showSpringTraining);
@@ -59,7 +59,7 @@ export async function renderScores(teamId, season) {
         // If we're past opening day, show a different message
         const message = isPastOpeningDay(season) 
           ? 'No games played yet.'
-          : 'Regular season starts March 25. Home opener is March 30.';
+          : 'Regular season and home opener start March 25.';
         gamesListContainer.innerHTML = `<div class="mt-6 text-gray-600 dark:text-gray-400">${message}</div>`;
         const gamesCount = document.querySelector('.text-gray-500');
         if (gamesCount) gamesCount.textContent = '0 Games';
